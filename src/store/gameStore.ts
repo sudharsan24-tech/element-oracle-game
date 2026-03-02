@@ -6,7 +6,7 @@ export type GamePhase =
   | 'intro' | 'player-info' 
   | 'exploring' | 'exploring_underwater' | 'exploring_madurai'
   | 'statue' | 'questions' | 'clue-reveal' | 'report' 
-  | 'transition';
+  | 'transition' | 'stone_rubbing';
 
 export type TransitionType = 'diving' | 'rubbing_stones' | null;
 
@@ -58,6 +58,9 @@ interface GameState {
   setAnimalsMigrating: (v: boolean) => void;
   triggerTransition: (type: TransitionType) => void;
   enterWorld: (phase: GamePhase) => void;
+  startStoneRubbing: () => void;
+  nearStones: boolean;
+  setNearStones: (v: boolean) => void;
 }
 
 const initialStatueProgress: Record<ElementType, StatueProgress> = {
@@ -81,6 +84,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   animalsMigrating: false,
   explorationTimer: 0,
   transitionType: null,
+  nearStones: false,
 
   startGame: () => set({ gamePhase: 'player-info' }),
 
@@ -164,6 +168,9 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   enterWorld: (phase) => set({ gamePhase: phase, playerPosition: { x: 0, z: 0 }, transitionType: null }),
 
+  startStoneRubbing: () => set({ gamePhase: 'stone_rubbing' }),
+  setNearStones: (v) => set({ nearStones: v }),
+
   resetGame: () => set({
     gamePhase: 'intro',
     currentStatueIndex: 0,
@@ -176,5 +183,6 @@ export const useGameStore = create<GameState>((set, get) => ({
     animalsMigrating: false,
     explorationTimer: 0,
     transitionType: null,
+    nearStones: false,
   }),
 }));

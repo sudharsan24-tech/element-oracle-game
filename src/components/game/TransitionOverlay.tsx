@@ -14,7 +14,7 @@ export function TransitionOverlay() {
       return;
     }
 
-    const duration = transitionType === 'diving' ? 3500 : 4000;
+    const duration = 3500; // Only diving transition remains
     const start = Date.now();
     const interval = setInterval(() => {
       const elapsed = Date.now() - start;
@@ -24,8 +24,6 @@ export function TransitionOverlay() {
         clearInterval(interval);
         if (transitionType === 'diving') {
           enterWorld('exploring_underwater');
-        } else if (transitionType === 'rubbing_stones') {
-          enterWorld('exploring_madurai');
         }
       }
     }, 30);
@@ -45,7 +43,6 @@ export function TransitionOverlay() {
         transition={{ duration: 0.5 }}
       >
         {transitionType === 'diving' && <DivingTransition progress={progress} />}
-        {transitionType === 'rubbing_stones' && <RubbingStonesTransition progress={progress} />}
       </motion.div>
     </AnimatePresence>
   );
@@ -106,87 +103,6 @@ function DivingTransition({ progress }: { progress: number }) {
         <div className="w-48 h-1 bg-water/20 rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-water rounded-full"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RubbingStonesTransition({ progress }: { progress: number }) {
-  return (
-    <div className="relative w-full h-full">
-      {/* Dark to fire gradient */}
-      <motion.div
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(180deg, 
-            hsl(160 20% ${6 - progress * 4}%) 0%, 
-            hsl(${20 + progress * 15} ${30 + progress * 50}% ${8 + progress * 10}%) 50%, 
-            hsl(${15 + progress * 10} ${40 + progress * 40}% ${6 + progress * 8}%) 100%)`,
-        }}
-      />
-
-      {/* Sparks from center */}
-      {[...Array(25)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 rounded-full"
-          style={{
-            left: '50%',
-            top: '50%',
-            background: `hsl(${30 + Math.random() * 20} 100% ${60 + Math.random() * 30}%)`,
-            boxShadow: `0 0 4px hsl(35 100% 60%)`,
-          }}
-          animate={{
-            x: [0, (Math.random() - 0.5) * 200],
-            y: [0, (Math.random() - 0.5) * 200],
-            opacity: [0, 1, 0],
-            scale: [0, 1.5, 0],
-          }}
-          transition={{
-            duration: 0.5 + Math.random() * 0.4,
-            repeat: Infinity,
-            delay: Math.random() * 1.5,
-            repeatDelay: Math.random() * 1,
-          }}
-        />
-      ))}
-
-      {/* Stones shaking */}
-      <motion.div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        animate={{ rotate: [-2, 2, -2] }}
-        transition={{ duration: 0.15, repeat: Infinity }}
-      >
-        <div className="w-14 h-9 rounded bg-muted border border-border" />
-      </motion.div>
-
-      {/* Fire flash at end */}
-      {progress > 0.7 && (
-        <motion.div
-          className="absolute inset-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: (progress - 0.7) / 0.3 * 0.5 }}
-          style={{ background: 'radial-gradient(circle, hsl(35 100% 60% / 0.4), transparent 60%)' }}
-        />
-      )}
-
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 mt-20">
-        <motion.p
-          className="text-2xl md:text-3xl font-display text-fire"
-          style={{ textShadow: '0 0 30px hsl(25 95% 55% / 0.6)' }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          Rubbing the ancient stones...
-        </motion.p>
-        
-        <div className="w-48 h-1 bg-fire/20 rounded-full overflow-hidden">
-          <motion.div
-            className="h-full bg-fire rounded-full"
             style={{ width: `${progress * 100}%` }}
           />
         </div>

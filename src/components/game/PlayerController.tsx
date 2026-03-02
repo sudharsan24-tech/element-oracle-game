@@ -21,7 +21,16 @@ export function PlayerController() {
   const isExploring = gamePhase === 'exploring' || gamePhase === 'exploring_underwater' || gamePhase === 'exploring_madurai';
   
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => { keys.current[e.code] = true; };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      keys.current[e.code] = true;
+      // E key to pick up stones when near
+      if (e.code === 'KeyE' && gamePhase === 'exploring') {
+        const state = useGameStore.getState();
+        if (state.nearStones) {
+          state.startStoneRubbing();
+        }
+      }
+    };
     const handleKeyUp = (e: KeyboardEvent) => { keys.current[e.code] = false; };
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
@@ -29,7 +38,7 @@ export function PlayerController() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, []);
+  }, [gamePhase]);
   
   useFrame((_, delta) => {
     if (!isExploring) return;
@@ -73,8 +82,10 @@ export function PlayerController() {
         state.triggerTransition('diving');
       }
 
-      if (currentElement === 'fire' && camera.position.z > 35) {
-        state.triggerTransition('rubbing_stones');
+      // Fire: detect proximity to stones at position (0, 18) in the forest
+      if (currentElement === 'fire') {
+        const stoneDist = Math.sqrt(camera.position.x ** 2 + (camera.position.z - 18) ** 2);
+        state.setNearStones(stoneDist < 4);
       }
     }
   });

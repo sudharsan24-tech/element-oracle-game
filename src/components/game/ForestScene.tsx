@@ -4,6 +4,7 @@ import { ForestEnvironment } from './ForestEnvironment';
 import { ElementalStatue } from './ElementalStatue';
 import { PlayerController } from './PlayerController';
 import { ForestAnimals } from './ForestAnimals';
+import { ForestStones } from './ForestStones';
 import { useGameStore, ElementType } from '@/store/gameStore';
 
 const statuePositions: Record<ElementType, [number, number, number]> = {
@@ -29,6 +30,7 @@ export function ForestScene() {
           <ForestEnvironment />
           <PlayerController />
           <ForestAnimals />
+          <ForestStones />
           
           {/* Only show statues for non-cinematic elements (water/fire use cinematics) */}
           {statueOrder.map((element, index) => {

@@ -10,6 +10,7 @@ export function GameHUD() {
     statueProgress,
     playerPosition,
     animalsMigrating,
+    nearStones,
   } = useGameStore();
   
   const isExploring = gamePhase === 'exploring' || gamePhase === 'exploring_underwater' || gamePhase === 'exploring_madurai';
@@ -19,7 +20,7 @@ export function GameHUD() {
   const riddle = statueRiddles[currentElement];
 
   const showMigrationHint = currentElement === 'water' && animalsMigrating && gamePhase === 'exploring';
-  
+  const showStoneHint = currentElement === 'fire' && nearStones && gamePhase === 'exploring';
   const completedCount = Object.values(statueProgress).filter(s => s.completed).length;
   
   return (
@@ -67,10 +68,17 @@ export function GameHUD() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
-        key={currentElement + (showMigrationHint ? '-migrate' : '')}
+        key={currentElement + (showMigrationHint ? '-migrate' : '') + (showStoneHint ? '-stones' : '')}
       >
         <div className="glass-panel p-4 rounded-lg text-center">
-          {showMigrationHint ? (
+          {showStoneHint ? (
+            <>
+              <p className="text-xs font-display mb-1" style={{ color: 'hsl(25 80% 55%)' }}>🪨 Ancient Stones</p>
+              <p className="text-sm text-muted-foreground font-body italic">
+                "Press E to pick up the stones and rub them together!"
+              </p>
+            </>
+          ) : showMigrationHint ? (
             <>
               <p className="text-xs text-water font-display mb-1">🦌 The animals are moving!</p>
               <p className="text-sm text-muted-foreground font-body italic">
