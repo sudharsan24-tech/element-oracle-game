@@ -27,7 +27,14 @@ export interface PlayerInfo {
   institution: string;
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 interface GameState {
+  chatHistory: ChatMessage[];
+
   gamePhase: GamePhase;
   currentStatueIndex: number;
   statueOrder: ElementType[];
@@ -40,6 +47,7 @@ interface GameState {
   animalsMigrating: boolean;
   explorationTimer: number;
   transitionType: TransitionType;
+  nearStones: boolean;
 
   // Actions
   startGame: () => void;
@@ -59,8 +67,10 @@ interface GameState {
   triggerTransition: (type: TransitionType) => void;
   enterWorld: (phase: GamePhase) => void;
   startStoneRubbing: () => void;
-  nearStones: boolean;
   setNearStones: (v: boolean) => void;
+
+  // AI Companion
+  addChatMessage: (role: ChatMessage['role'], content: string) => void;
 }
 
 const initialStatueProgress: Record<ElementType, StatueProgress> = {
@@ -73,6 +83,10 @@ const initialStatueProgress: Record<ElementType, StatueProgress> = {
 
 export const useGameStore = create<GameState>((set, get) => ({
   gamePhase: 'intro',
+
+  // AI conversation history
+  chatHistory: [],
+
   currentStatueIndex: 0,
   statueOrder: ['water', 'fire', 'air', 'earth', 'ether'],
   statueProgress: { ...initialStatueProgress },
@@ -95,12 +109,16 @@ export const useGameStore = create<GameState>((set, get) => ({
   findStatue: (element) => {
     const state = get();
     const expectedElement = state.statueOrder[state.currentStatueIndex];
+
     if (element === expectedElement) {
       set((state) => ({
         gamePhase: 'statue',
         statueProgress: {
           ...state.statueProgress,
-          [element]: { ...state.statueProgress[element], found: true },
+          [element]: {
+            ...state.statueProgress[element],
+            found: true,
+          },
         },
       }));
     }
@@ -109,6 +127,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   answerQuestion: (questionId, value) => {
     const state = get();
     const currentElement = state.statueOrder[state.currentStatueIndex];
+
     set((state) => ({
       statueProgress: {
         ...state.statueProgress,
@@ -125,8 +144,11 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   nextQuestion: () => {
     const state = get();
+
     if (state.currentQuestionIndex < 4) {
-      set({ currentQuestionIndex: state.currentQuestionIndex + 1 });
+      set({
+        currentQuestionIndex: state.currentQuestionIndex + 1,
+      });
     }
   },
 
@@ -138,7 +160,10 @@ export const useGameStore = create<GameState>((set, get) => ({
     set((state) => ({
       statueProgress: {
         ...state.statueProgress,
-        [currentElement]: { ...state.statueProgress[currentElement], completed: true },
+        [currentElement]: {
+          ...state.statueProgress[currentElement],
+          completed: true,
+        },
       },
       currentQuestionIndex: 0,
       gamePhase: isLastStatue ? 'report' : 'clue-reveal',
@@ -147,6 +172,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   continueFromClue: () => {
     const state = get();
+
     set({
       currentStatueIndex: state.currentStatueIndex + 1,
       gamePhase: 'exploring',
@@ -154,35 +180,82 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
   },
 
-  movePlayer: (x, z) => set({ playerPosition: { x, z } }),
+  movePlayer: (x, z) =>
+    set({
+      playerPosition: { x, z },
+    }),
 
-  showStatueClue: (clue) => set({ showClue: true, clueText: clue }),
+  showStatueClue: (clue) =>
+    set({
+      showClue: true,
+      clueText: clue,
+    }),
 
-  hideClue: () => set({ showClue: false, clueText: '' }),
+  hideClue: () =>
+    set({
+      showClue: false,
+      clueText: '',
+    }),
 
-  goToReport: () => set({ gamePhase: 'report' }),
+  goToReport: () =>
+    set({
+      gamePhase: 'report',
+    }),
 
-  setAnimalsMigrating: (v) => set({ animalsMigrating: v }),
+  setAnimalsMigrating: (v) =>
+    set({
+      animalsMigrating: v,
+    }),
 
-  triggerTransition: (type) => set({ gamePhase: 'transition', transitionType: type }),
+  triggerTransition: (type) =>
+    set({
+      gamePhase: 'transition',
+      transitionType: type,
+    }),
 
-  enterWorld: (phase) => set({ gamePhase: phase, playerPosition: { x: 0, z: 0 }, transitionType: null }),
+  enterWorld: (phase) =>
+    set({
+      gamePhase: phase,
+      playerPosition: { x: 0, z: 0 },
+      transitionType: null,
+    }),
 
-  startStoneRubbing: () => set({ gamePhase: 'stone_rubbing' }),
-  setNearStones: (v) => set({ nearStones: v }),
+  startStoneRubbing: () =>
+    set({
+      gamePhase: 'stone_rubbing',
+    }),
 
-  resetGame: () => set({
-    gamePhase: 'intro',
-    currentStatueIndex: 0,
-    statueProgress: { ...initialStatueProgress },
-    currentQuestionIndex: 0,
-    playerPosition: { x: 0, z: 0 },
-    showClue: false,
-    clueText: '',
-    playerInfo: null,
-    animalsMigrating: false,
-    explorationTimer: 0,
-    transitionType: null,
-    nearStones: false,
-  }),
+  setNearStones: (v) =>
+    set({
+      nearStones: v,
+    }),
+
+  // Store AI conversation messages
+  addChatMessage: (role, content) =>
+    set((state) => ({
+      chatHistory: [
+        ...state.chatHistory,
+        {
+          role,
+          content,
+        },
+      ],
+    })),
+
+  resetGame: () =>
+    set({
+      gamePhase: 'intro',
+      chatHistory: [],
+      currentStatueIndex: 0,
+      statueProgress: { ...initialStatueProgress },
+      currentQuestionIndex: 0,
+      playerPosition: { x: 0, z: 0 },
+      showClue: false,
+      clueText: '',
+      playerInfo: null,
+      animalsMigrating: false,
+      explorationTimer: 0,
+      transitionType: null,
+      nearStones: false,
+    }),
 }));

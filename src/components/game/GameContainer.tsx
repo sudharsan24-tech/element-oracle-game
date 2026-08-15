@@ -11,6 +11,7 @@ import { MiniMap } from './MiniMap';
 import { ClueReveal } from './ClueReveal';
 import { TransitionOverlay } from './TransitionOverlay';
 import { StoneRubbingInteraction } from './StoneRubbingInteraction';
+import { AICompanion } from './AICompanion';
 import { useGameStore } from '@/store/gameStore';
 
 export function GameContainer() {
@@ -46,6 +47,7 @@ export function GameContainer() {
       {/* Transitions */}
       <TransitionOverlay />
       <StoneRubbingInteraction />
+      <AICompanion />
 
       {/* Audio indicator */}
       {(gamePhase === 'exploring' || gamePhase === 'exploring_underwater' || gamePhase === 'exploring_madurai') && (
