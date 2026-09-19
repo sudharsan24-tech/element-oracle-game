@@ -3,20 +3,8 @@ import requests
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 
-FEATURES = [
-    "curiosity",
-    "creativity",
-    "social_interaction",
-    "empathy",
-    "cooperation",
-    "organization",
-    "goal_orientation",
-    "emotional_reactivity",
-]
-
 
 def extract_chat_features(chat_messages):
-
     user_messages = [
         m["content"]
         for m in chat_messages
@@ -24,41 +12,39 @@ def extract_chat_features(chat_messages):
     ]
 
     if not user_messages:
-        return {feature: 50.0 for feature in FEATURES}
+        return {
+            "openness": 50.0,
+            "extraversion": 50.0,
+            "agreeableness": 50.0,
+            "neuroticism": 50.0,
+            "conscientiousness": 50.0,
+        }
 
     conversation = "\n".join(user_messages)
 
     prompt = f"""
-Analyze the user's messages for observable behavioral/personality signals.
+Analyze ONLY the user's messages for broad Big Five personality tendencies.
 
-Do NOT diagnose mental illness.
-Do NOT make medical claims.
-Do NOT invent information.
-Use 50 when there is insufficient evidence.
+Important:
+- Do not diagnose mental health conditions.
+- Do not make medical or clinical claims.
+- Do not assume traits without evidence.
+- If there is insufficient evidence for a trait, use 50.
+- Scores must be between 0 and 100.
+- 0 = very low
+- 50 = neutral/insufficient evidence
+- 100 = very high
 
-Score every feature from 0 to 100.
+Evaluate each trait independently.
 
-Features:
-- curiosity: interest in learning, exploring or asking questions
-- creativity: imagination, novel ideas or creative thinking
-- social_interaction: interest in social interaction and communication
-- empathy: consideration of other people's feelings
-- cooperation: willingness to collaborate and help
-- organization: planning, structure and order
-- goal_orientation: persistence and focus toward goals
-- emotional_reactivity: expressed intensity or sensitivity of emotions
-
-Return ONLY JSON with exactly these keys:
+Return ONLY valid JSON with exactly these five keys:
 
 {{
-  "curiosity": 50,
-  "creativity": 50,
-  "social_interaction": 50,
-  "empathy": 50,
-  "cooperation": 50,
-  "organization": 50,
-  "goal_orientation": 50,
-  "emotional_reactivity": 50
+  "openness": 50,
+  "extraversion": 50,
+  "agreeableness": 50,
+  "neuroticism": 50,
+  "conscientiousness": 50
 }}
 
 User messages:
@@ -72,7 +58,10 @@ User messages:
             "messages": [
                 {
                     "role": "system",
-                    "content": "You extract structured behavioral features. Return only JSON.",
+                    "content": (
+                        "You are a careful Big Five personality feature "
+                        "extraction system. Return only valid JSON."
+                    ),
                 },
                 {
                     "role": "user",
@@ -86,25 +75,44 @@ User messages:
 
     response.raise_for_status()
 
-    content = response.json()["message"]["content"]
+    content = response.json()["message"]["content"].strip()
 
+    # Remove markdown fences if Qwen adds them
+    if "```json" in content:
+        content = content.replace("```json", "")
+    if "```" in content:
+        content = content.replace("```", "")
+
+    content = content.strip()
+
+    # Extract JSON if the model added surrounding text
     start = content.find("{")
     end = content.rfind("}")
 
     if start == -1 or end == -1:
-        raise ValueError("Invalid AI response.")
+        raise ValueError("AI did not return valid JSON.")
 
-    data = json.loads(content[start:end + 1])
+    content = content[start:end + 1]
+
+    features = json.loads(content)
+
+    required_traits = [
+        "openness",
+        "extraversion",
+        "agreeableness",
+        "neuroticism",
+        "conscientiousness",
+    ]
 
     result = {}
 
-    for feature in FEATURES:
+    for trait in required_traits:
         try:
-            value = float(data.get(feature, 50))
+            value = float(features.get(trait, 50))
         except (TypeError, ValueError):
             value = 50.0
 
-        result[feature] = max(0.0, min(100.0, value))
+        result[trait] = max(0.0, min(100.0, value))
 
     return result
 
@@ -115,23 +123,23 @@ if __name__ == "__main__":
         {
             "role": "user",
             "content": (
-                "I love exploring new technologies and building creative projects. "
-                "I enjoy helping my friends and usually plan my work carefully."
+                "I enjoy exploring new ideas and creative projects. "
+                "I also like helping my friends when they have problems."
             ),
         },
         {
             "role": "user",
             "content": (
-                "I want to finish my project tonight and learn something new "
-                "while doing it."
+                "I like making plans before starting important tasks "
+                "and I enjoy meeting new people."
             ),
         },
     ]
 
     result = extract_chat_features(test_messages)
 
-    print("\nChat behavioral features:")
-    print("------------------------")
+    print("\nChat personality features:")
+    print("-------------------------")
 
-    for feature, score in result.items():
-        print(f"{feature}: {score:.2f}")
+    for trait, score in result.items():
+        print(f"{trait}: {score:.2f}")

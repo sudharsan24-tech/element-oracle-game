@@ -450,40 +450,40 @@ export function PersonalityReport() {
           {chatHistory.some(
             (message) => message.role === 'user'
           ) && (
-            <motion.div
-              className="glass-panel p-6 rounded-xl mb-12"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.4 }}
-            >
+              <motion.div
+                className="glass-panel p-6 rounded-xl mb-12"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.4 }}
+              >
 
-              <h2 className="text-2xl font-display text-primary mb-4">
-                ✨ AI Companion Analysis
-              </h2>
+                <h2 className="text-2xl font-display text-primary mb-4">
+                  ✨ AI Companion Analysis
+                </h2>
 
-              <p className="text-sm text-muted-foreground mb-4">
-                Your personality analysis also considers patterns
-                from your conversations with the PsyQuest AI Companion.
-              </p>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Your personality analysis also considers patterns
+                  from your conversations with the PsyQuest AI Companion.
+                </p>
 
-              <div className="text-sm text-muted-foreground font-body">
+                <div className="text-sm text-muted-foreground font-body">
 
-                {mlScores ? (
-                  <p>
-                    Your conversation patterns were successfully
-                    analyzed using the PsyQuest ML personality model.
-                  </p>
-                ) : (
-                  <p>
-                    Conversation analysis was unavailable, so the
-                    report uses your game responses instead.
-                  </p>
-                )}
+                  {mlScores ? (
+                    <p>
+                      Your conversation patterns were successfully
+                      analyzed using the PsyQuest ML personality model.
+                    </p>
+                  ) : (
+                    <p>
+                      Conversation analysis was unavailable, so the
+                      report uses your game responses instead.
+                    </p>
+                  )}
 
-              </div>
+                </div>
 
-            </motion.div>
-          )}
+              </motion.div>
+            )}
 
           {/* Strengths and Growth */}
           <div className="grid md:grid-cols-2 gap-8 mb-12">

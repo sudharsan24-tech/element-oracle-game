@@ -1,0 +1,67 @@
+{
+  "dataset_name": "IPIP Big-Five Factor Markers (8 Nov 2018)",
+  "total_records_analyzed": 603322,
+  "scale": "0-100 normalized",
+  "traits": {
+    "extraversion": {
+      "mean": 47.85,
+      "std": 22.78,
+      "median": 47.5,
+      "p25": 30.0,
+      "p75": 65.0,
+      "min": 0.0,
+      "max": 100.0,
+      "raw_item_mean": 2.91,
+      "raw_item_std": 0.91
+    },
+    "neuroticism": {
+      "mean": 52.03,
+      "std": 21.52,
+      "median": 52.5,
+      "p25": 37.5,
+      "p75": 67.5,
+      "min": 0.0,
+      "max": 100.0,
+      "raw_item_mean": 3.08,
+      "raw_item_std": 0.86
+    },
+    "agreeableness": {
+      "mean": 68.97,
+      "std": 18.41,
+      "median": 72.5,
+      "p25": 57.5,
+      "p75": 82.5,
+      "min": 0.0,
+      "max": 100.0,
+      "raw_item_mean": 3.76,
+      "raw_item_std": 0.74
+    },
+    "conscientiousness": {
+      "mean": 58.56,
+      "std": 18.48,
+      "median": 57.5,
+      "p25": 45.0,
+      "p75": 72.5,
+      "min": 0.0,
+      "max": 100.0,
+      "raw_item_mean": 3.34,
+      "raw_item_std": 0.74
+    },
+    "openness": {
+      "mean": 73.47,
+      "std": 15.46,
+      "median": 75.0,
+      "p25": 62.5,
+      "p75": 85.0,
+      "min": 0.0,
+      "max": 100.0,
+      "raw_item_mean": 3.94,
+      "raw_item_std": 0.62
+    },
+    "emotional_stability": {
+      "mean": 47.97,
+      "std": 21.52,
+      "median": 47.5
+    }
+  }
+}
