@@ -24,6 +24,9 @@ export function BurningCityWorld() {
       {/* City grid */}
       <CityBuildings />
       
+      {/* Ancient Entry Gate */}
+      <CityEntranceGate />
+
       {/* Tamil board */}
       <MaduraiBoard />
       
@@ -39,6 +42,29 @@ export function BurningCityWorld() {
       {/* Street fires for ambient light */}
       <StreetFires />
     </>
+  );
+}
+
+function CityEntranceGate() {
+  return (
+    <group position={[0, 0, 25]}>
+      {/* Left pillar */}
+      <mesh position={[-4.5, 4.5, 0]}>
+        <cylinderGeometry args={[0.7, 0.9, 9, 8]} />
+        <meshStandardMaterial color="#2a1508" roughness={0.6} emissive="#441100" emissiveIntensity={0.4} />
+      </mesh>
+      {/* Right pillar */}
+      <mesh position={[4.5, 4.5, 0]}>
+        <cylinderGeometry args={[0.7, 0.9, 9, 8]} />
+        <meshStandardMaterial color="#2a1508" roughness={0.6} emissive="#441100" emissiveIntensity={0.4} />
+      </mesh>
+      {/* Arch header */}
+      <mesh position={[0, 9.5, 0]}>
+        <boxGeometry args={[11, 1.2, 1.2]} />
+        <meshStandardMaterial color="#3a1a08" roughness={0.5} emissive="#551500" emissiveIntensity={0.5} />
+      </mesh>
+      <pointLight position={[0, 5, 0]} color="#ff5500" intensity={15} distance={18} />
+    </group>
   );
 }
 

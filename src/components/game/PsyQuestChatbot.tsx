@@ -17,7 +17,7 @@ export default function PsyQuestChatbot() {
   >([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const {

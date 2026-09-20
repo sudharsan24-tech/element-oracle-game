@@ -1,37 +1,79 @@
 import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useGameStore } from '@/store/gameStore';
 
 export function ForestEnvironment() {
-  const fogColor = new THREE.Color(0x0a1510);
-  
+  const { currentStatueIndex } = useGameStore();
+
+  const fogColor = useMemo(() => {
+    switch (currentStatueIndex) {
+      case 0: return new THREE.Color(0x0a1510); // Water: deep greenish forest
+      case 1: return new THREE.Color(0x120d09); // Fire: warm twilight
+      case 2: return new THREE.Color(0x0a141e); // Air: breezy sky-tinged
+      case 3: return new THREE.Color(0x0e110a); // Earth: rich terrestrial
+      case 4: return new THREE.Color(0x080614); // Ether: quiet cosmic indigo
+      default: return new THREE.Color(0x0a1510);
+    }
+  }, [currentStatueIndex]);
+
   return (
     <>
-      {/* Ambient lighting */}
-      <ambientLight intensity={0.15} color="#1a3025" />
-      
+      {/* Ambient lighting tailored to active element */}
+      <ambientLight
+        intensity={currentStatueIndex === 4 ? 0.08 : 0.15}
+        color={
+          currentStatueIndex === 1
+            ? '#2d1810'
+            : currentStatueIndex === 2
+            ? '#152430'
+            : currentStatueIndex === 3
+            ? '#202010'
+            : currentStatueIndex === 4
+            ? '#1a0d2e'
+            : '#1a3025'
+        }
+      />
+
       {/* Main moonlight */}
       <directionalLight
         position={[50, 100, 50]}
-        intensity={0.3}
-        color="#4a6b8a"
+        intensity={currentStatueIndex === 4 ? 0.18 : 0.3}
+        color={currentStatueIndex === 4 ? '#7766aa' : '#4a6b8a'}
         castShadow
       />
-      
+
+      {/* Progressive directional environmental glow leading to next path */}
+      {currentStatueIndex === 0 && (
+        <pointLight position={[40, 3, 0]} color="#1a5080" intensity={2.5} distance={35} />
+      )}
+      {currentStatueIndex === 1 && (
+        <pointLight position={[0, 3, 20]} color="#ff6611" intensity={2.2} distance={30} />
+      )}
+      {currentStatueIndex === 2 && (
+        <pointLight position={[-30, 4, 0]} color="#44bbee" intensity={2.5} distance={32} />
+      )}
+      {currentStatueIndex === 3 && (
+        <pointLight position={[0, 3, -25]} color="#cc8833" intensity={2.2} distance={30} />
+      )}
+      {currentStatueIndex === 4 && (
+        <pointLight position={[0, 4, -4]} color="#9955ff" intensity={2.0} distance={25} />
+      )}
+
       {/* Ground plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]} receiveShadow>
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial color="#0a1208" />
       </mesh>
-      
+
       {/* Fog */}
       <fog attach="fog" args={[fogColor, 5, 60]} />
-      
+
       {/* Trees */}
       <Trees />
-      
-      {/* Fireflies */}
-      <Fireflies />
+
+      {/* Fireflies / Ambient particles */}
+      <Fireflies isEther={currentStatueIndex === 4} />
     </>
   );
 }
@@ -112,7 +154,7 @@ function Tree({ position, scale, rotation }: { position: [number, number, number
   );
 }
 
-function Fireflies() {
+function Fireflies({ isEther }: { isEther?: boolean }) {
   const count = 50;
   const mesh = useRef<THREE.InstancedMesh>(null);
   
@@ -127,12 +169,12 @@ function Fireflies() {
           1 + Math.random() * 4,
           Math.sin(angle) * distance
         ),
-        speed: 0.5 + Math.random() * 1,
+        speed: (isEther ? 0.25 : 0.5) + Math.random() * (isEther ? 0.5 : 1),
         offset: Math.random() * Math.PI * 2,
       });
     }
     return temp;
-  }, []);
+  }, [isEther]);
   
   const dummy = useMemo(() => new THREE.Object3D(), []);
   
@@ -161,7 +203,7 @@ function Fireflies() {
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, count]}>
       <sphereGeometry args={[1, 8, 8]} />
-      <meshBasicMaterial color="#aaff77" transparent opacity={0.8} />
+      <meshBasicMaterial color={isEther ? '#cc99ff' : '#aaff77'} transparent opacity={0.8} />
     </instancedMesh>
   );
 }

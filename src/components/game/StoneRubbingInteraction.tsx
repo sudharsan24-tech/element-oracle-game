@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 
 export function StoneRubbingInteraction() {
-  const { gamePhase, enterWorld } = useGameStore();
+  const { gamePhase } = useGameStore();
   const [rubProgress, setRubProgress] = useState(0);
   const [sparks, setSparks] = useState<{ id: number; x: number; y: number }[]>([]);
   const [ignited, setIgnited] = useState(false);
@@ -28,11 +28,16 @@ export function StoneRubbingInteraction() {
   useEffect(() => {
     if (ignited) {
       const timer = setTimeout(() => {
-        enterWorld('exploring_madurai');
-      }, 2500);
+        useGameStore.setState({
+          gamePhase: 'spark_follow',
+          sparkActive: true,
+          sparkPosition: { x: 0, z: 18 },
+          playerPosition: { x: 0, z: 15 },
+        });
+      }, 2200);
       return () => clearTimeout(timer);
     }
-  }, [ignited, enterWorld]);
+  }, [ignited]);
 
   const handleMouseDown = useCallback(() => {
     isRubbing.current = true;
@@ -350,3 +355,5 @@ export function StoneRubbingInteraction() {
     </AnimatePresence>
   );
 }
+
+

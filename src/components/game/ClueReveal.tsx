@@ -2,13 +2,22 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 import { nextStatueClues } from '@/data/questions';
 
+const nextWorldLabels: Record<string, string> = {
+  fire: 'Return to the forest to discover the fire stones...',
+  air: 'Return to the forest to discover the broken sky-bridge...',
+  earth: 'Return to the forest to read the land and community settlement...',
+  ether: 'Return to the forest to seek the three silent statues...',
+};
+
 export function ClueReveal() {
   const { gamePhase, currentStatueIndex, statueOrder, continueFromClue } = useGameStore();
 
   if (gamePhase !== 'clue-reveal') return null;
 
   const completedElement = statueOrder[currentStatueIndex];
+  const nextElement = statueOrder[currentStatueIndex + 1];
   const clueText = nextStatueClues[completedElement];
+  const nextWorldLabel = nextElement ? nextWorldLabels[nextElement] : null;
 
   return (
     <AnimatePresence>
@@ -44,7 +53,7 @@ export function ClueReveal() {
             </p>
 
             <motion.div
-              className="p-6 rounded-xl bg-card/50 border border-primary/20 mb-8"
+              className="p-6 rounded-xl bg-card/50 border border-primary/20 mb-6"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.5 }}
@@ -53,6 +62,17 @@ export function ClueReveal() {
                 {clueText}
               </p>
             </motion.div>
+
+            {nextWorldLabel && (
+              <motion.p
+                className="text-sm font-display text-primary/70 mb-6 italic"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.9 }}
+              >
+                ✦ {nextWorldLabel}
+              </motion.p>
+            )}
 
             <motion.button
               onClick={continueFromClue}
@@ -64,7 +84,7 @@ export function ClueReveal() {
               animate={{ opacity: 1 }}
               transition={{ delay: 1.0 }}
             >
-              Continue Your Journey
+              Return to the Forest
             </motion.button>
           </div>
         </motion.div>

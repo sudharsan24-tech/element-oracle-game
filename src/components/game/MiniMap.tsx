@@ -2,11 +2,11 @@ import { motion } from 'framer-motion';
 import { useGameStore, ElementType } from '@/store/gameStore';
 
 const statuePositions: Record<ElementType, { x: number; z: number }> = {
-  water: { x: 18, z: 0 },
-  fire: { x: 0, z: 18 },
-  air: { x: -18, z: 0 },
-  earth: { x: 0, z: -18 },
-  ether: { x: 0, z: 0 },
+  water: { x: 30, z: 0 },    // East (Water pool)
+  fire: { x: 0, z: 18 },     // South (Fire stones & spark trail)
+  air: { x: -25, z: 0 },     // West (Broken bridge & wind crossing)
+  earth: { x: 0, z: -25 },   // North (Disturbed soil & community settlement)
+  ether: { x: 0, z: -4 },    // Center (Three silent statues)
 };
 
 const elementColors: Record<ElementType, string> = {
@@ -27,8 +27,17 @@ const elementIcons: Record<ElementType, string> = {
 
 export function MiniMap() {
   const { gamePhase, playerPosition, statueProgress, statueOrder, currentStatueIndex } = useGameStore();
+
+  const isVisible =
+    gamePhase === 'exploring' ||
+    gamePhase === 'exploring_underwater' ||
+    gamePhase === 'exploring_madurai' ||
+    gamePhase === 'exploring_air' ||
+    gamePhase === 'exploring_earth' ||
+    gamePhase === 'exploring_ether' ||
+    gamePhase === 'spark_follow';
   
-  if (gamePhase !== 'exploring') return null;
+  if (!isVisible) return null;
   
   const mapSize = 180;
   const worldRange = 80; // -40 to 40 matches PlayerController bounds
